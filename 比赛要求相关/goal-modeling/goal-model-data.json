@@ -1,0 +1,904 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "projectName": "灵鉴矩阵",
+    "domain": "工业自动化/智能巡检/工业物联网",
+    "description": "工厂自动化巡检和作业系统。通过智能头盔采集现场视频流，边缘端提取场景标签，云端运行世界模型进行视觉理解和风险预测，同时检索相关SOP文档，实时将SOP和风险预警推送给巡检工人、工厂管理员。",
+    "createdAt": "2026-04-01",
+    "updatedAt": "2026-04-01",
+    "methodology": "KAOS (Knowledge Acquisition in Automated Specification)"
+  },
+  "actors": [
+    {
+      "id": "A001",
+      "name": "巡检工人",
+      "type": "Human",
+      "description": "执行工厂巡检，佩戴头盔设备，使用Browser查看SOP，接收风险预警",
+      "capabilities": ["查看SOP", "接收预警", "执行巡检", "确认/关闭预警"]
+    },
+    {
+      "id": "A002",
+      "name": "工厂管理员",
+      "type": "Human",
+      "description": "监控全厂安全情况，通过监控大屏查看状态和预警，查看SOP检索统计",
+      "capabilities": ["查看全厂状态", "查看预警", "查看统计报告", "配置规则"]
+    },
+    {
+      "id": "A003",
+      "name": "文档维护人员",
+      "type": "Human",
+      "description": "维护LLM自动生成的SOP文档标签，确保检索准确性",
+      "capabilities": ["审查标签", "修正标签", "上传文档", "优化同义词库"]
+    },
+    {
+      "id": "A004",
+      "name": "系统运维人员",
+      "type": "Human",
+      "description": "监控系统运行状态，处理故障和性能问题",
+      "capabilities": ["监控状态", "处理故障", "优化性能", "配置系统"]
+    },
+    {
+      "id": "A005",
+      "name": "智能头盔",
+      "type": "System",
+      "description": "佩戴式设备，采集视频流，显示预警信息和简略SOP",
+      "capabilities": ["采集视频", "显示预警", "简略SOP展示", "低电量告警"]
+    },
+    {
+      "id": "A006",
+      "name": "端侧识别引擎",
+      "type": "System",
+      "description": "边缘端运行场景识别模型，实时提取场景标签，定期同步云端标签池",
+      "capabilities": ["场景识别", "标签提取", "标签池同步", "本地缓存"]
+    },
+    {
+      "id": "A007",
+      "name": "云端服务器",
+      "type": "System",
+      "description": "运行世界模型、LLM文档标注系统、SOP检索、风险预测、预警推送",
+      "capabilities": ["世界模型推理", "LLM标注", "SOP检索", "风险预测", "预警推送", "标签管理", "统计分析"]
+    },
+    {
+      "id": "A008",
+      "name": "SOP文档库",
+      "type": "System",
+      "description": "存储SOP文档及标签，支持标签检索",
+      "capabilities": ["存储文档", "存储标签", "标签检索", "版本管理"]
+    },
+    {
+      "id": "A009",
+      "name": "Browser/移动终端",
+      "type": "System",
+      "description": "iPad等设备，查看详细SOP内容，接收预警",
+      "capabilities": ["显示详细SOP", "接收预警", "交互操作"]
+    },
+    {
+      "id": "A010",
+      "name": "监控大屏",
+      "type": "System",
+      "description": "工厂监控中心大屏，显示全厂安全状态、巡检位置、预警信息",
+      "capabilities": ["显示风险等级", "显示人员位置", "显示预警", "历史事件汇总"]
+    }
+  ],
+  "goals": [
+    {
+      "id": "G001",
+      "title": "确保工厂作业安全",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Strategic",
+      "description": "系统最高目标，维持工厂安全作业状态",
+      "assignedTo": [],
+      "refines": [],
+      "decomposedInto": ["G002", "G006"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G002",
+      "title": "降低工人误操作率",
+      "type": "Avoid",
+      "priority": "High",
+      "level": "Strategic",
+      "description": "避免工人发生误操作导致事故",
+      "assignedTo": ["A001", "A002"],
+      "refines": ["G001"],
+      "decomposedInto": ["G004", "G005"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G003",
+      "title": "提高巡检效率",
+      "type": "Achieve",
+      "priority": "Medium",
+      "level": "Strategic",
+      "description": "达成更高效的巡检作业流程",
+      "assignedTo": ["A001"],
+      "refines": [],
+      "decomposedInto": ["G004", "G011"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G004",
+      "title": "快速获取所需SOP",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Tactical",
+      "description": "工人能够快速获取当前场景所需的SOP文档",
+      "assignedTo": ["A001"],
+      "refines": ["G002", "G003"],
+      "decomposedInto": ["G013", "G014", "G015"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G005",
+      "title": "按SOP正确操作",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Tactical",
+      "description": "工人按照SOP正确操作，而非基于老习惯",
+      "assignedTo": ["A001"],
+      "refines": ["G002"],
+      "decomposedInto": ["G016", "G017", "G018"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G006",
+      "title": "掌握全厂安全状态",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Tactical",
+      "description": "工厂管理员实时掌握全厂安全状态",
+      "assignedTo": ["A002"],
+      "refines": ["G001"],
+      "decomposedInto": ["G019", "G020", "G021"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G007",
+      "title": "统计SOP检索频率",
+      "type": "Achieve",
+      "priority": "Medium",
+      "level": "Tactical",
+      "description": "统计各SOP文档的检索频率，了解常用程度",
+      "assignedTo": ["A002"],
+      "refines": [],
+      "decomposedInto": ["G022", "G023"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G008",
+      "title": "保持LLM标注准确性",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Tactical",
+      "description": "保持LLM自动生成的SOP文档标签的准确性",
+      "assignedTo": ["A003"],
+      "refines": [],
+      "decomposedInto": ["G024", "G025", "G026"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G009",
+      "title": "提高SOP检索准确性",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Tactical",
+      "description": "提高基于标签的SOP检索准确性",
+      "assignedTo": ["A003"],
+      "refines": [],
+      "decomposedInto": ["G027", "G028"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G010",
+      "title": "保持系统高可用",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Tactical",
+      "description": "保持系统99%可用性",
+      "assignedTo": ["A004"],
+      "refines": [],
+      "decomposedInto": ["G029", "G030", "G031"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G011",
+      "title": "保持低延迟",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Tactical",
+      "description": "保持系统的低延迟响应",
+      "assignedTo": ["A004"],
+      "refines": ["G003"],
+      "decomposedInto": ["G032", "G033", "G034"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G012",
+      "title": "提供及时风险预警",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Tactical",
+      "description": "基于世界模型和SOP分析，提供及时的风险预警",
+      "assignedTo": ["A004"],
+      "refines": ["G001"],
+      "decomposedInto": ["G035", "G036", "G037"],
+      "decompositionType": "AND"
+    },
+    {
+      "id": "G013",
+      "title": "准确提取场景标签",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "端侧识别引擎准确提取场景标签",
+      "assignedTo": ["A006"],
+      "refines": ["G004"]
+    },
+    {
+      "id": "G014",
+      "title": "快速检索SOP文档",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "云端基于场景标签快速检索SOP文档",
+      "assignedTo": ["A007"],
+      "refines": ["G004"]
+    },
+    {
+      "id": "G015",
+      "title": "SOP快速推送至终端",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "将检索到的SOP快速推送到头盔和Browser",
+      "assignedTo": ["A005", "A009"],
+      "refines": ["G004"]
+    },
+    {
+      "id": "G016",
+      "title": "实时展示当前操作SOP",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "在头盔和Browser上实时展示当前操作的SOP",
+      "assignedTo": ["A005", "A009"],
+      "refines": ["G005"]
+    },
+    {
+      "id": "G017",
+      "title": "检测操作与SOP一致性",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "云端检测工人操作与SOP的一致性",
+      "assignedTo": ["A007"],
+      "refines": ["G005"]
+    },
+    {
+      "id": "G018",
+      "title": "操作偏差及时提醒",
+      "type": "Avoid",
+      "priority": "High",
+      "level": "Operational",
+      "description": "操作与SOP偏差时及时提醒工人",
+      "assignedTo": ["A005"],
+      "refines": ["G005"]
+    },
+    {
+      "id": "G019",
+      "title": "实时展示各区域风险等级",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Operational",
+      "description": "监控大屏实时展示各区域风险等级",
+      "assignedTo": ["A010"],
+      "refines": ["G006"]
+    },
+    {
+      "id": "G020",
+      "title": "显示巡检人员位置",
+      "type": "Maintain",
+      "priority": "Medium",
+      "level": "Operational",
+      "description": "监控大屏显示当前巡检人员位置",
+      "assignedTo": ["A010"],
+      "refines": ["G006"]
+    },
+    {
+      "id": "G021",
+      "title": "汇总历史风险事件",
+      "type": "Achieve",
+      "priority": "Medium",
+      "level": "Operational",
+      "description": "汇总并展示历史风险事件",
+      "assignedTo": ["A007"],
+      "refines": ["G006"]
+    },
+    {
+      "id": "G022",
+      "title": "记录每次SOP检索",
+      "type": "Achieve",
+      "priority": "Medium",
+      "level": "Operational",
+      "description": "记录每次SOP检索操作",
+      "assignedTo": ["A007"],
+      "refines": ["G007"]
+    },
+    {
+      "id": "G023",
+      "title": "生成检索统计报告",
+      "type": "Achieve",
+      "priority": "Medium",
+      "level": "Operational",
+      "description": "生成SOP检索频率统计报告",
+      "assignedTo": ["A007"],
+      "refines": ["G007"]
+    },
+    {
+      "id": "G024",
+      "title": "LLM自动生成文档标签",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "LLM自动为新上传的SOP文档生成标签",
+      "assignedTo": ["A007"],
+      "refines": ["G008"]
+    },
+    {
+      "id": "G025",
+      "title": "人工审核标签质量",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "文档维护人员人工审核LLM生成的标签质量",
+      "assignedTo": ["A003"],
+      "refines": ["G008"]
+    },
+    {
+      "id": "G026",
+      "title": "收集检索反馈优化标签",
+      "type": "Achieve",
+      "priority": "Medium",
+      "level": "Operational",
+      "description": "收集检索反馈用于优化标签",
+      "assignedTo": ["A007"],
+      "refines": ["G008"]
+    },
+    {
+      "id": "G027",
+      "title": "优化检索算法",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "优化SOP检索算法提高准确性",
+      "assignedTo": ["A007"],
+      "refines": ["G009"]
+    },
+    {
+      "id": "G028",
+      "title": "建立标签同义词库",
+      "type": "Achieve",
+      "priority": "Medium",
+      "level": "Operational",
+      "description": "建立标签同义词库提高召回率",
+      "assignedTo": ["A003"],
+      "refines": ["G009"]
+    },
+    {
+      "id": "G029",
+      "title": "监控系统运行状态",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Operational",
+      "description": "运维人员监控系统运行状态",
+      "assignedTo": ["A004"],
+      "refines": ["G010"]
+    },
+    {
+      "id": "G030",
+      "title": "快速检测系统故障",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "快速检测系统故障",
+      "assignedTo": ["A004"],
+      "refines": ["G010"]
+    },
+    {
+      "id": "G031",
+      "title": "自动故障恢复",
+      "type": "Achieve",
+      "priority": "Medium",
+      "level": "Operational",
+      "description": "系统自动故障恢复",
+      "assignedTo": ["A007"],
+      "refines": ["G010"]
+    },
+    {
+      "id": "G032",
+      "title": "端侧场景识别实时处理",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Operational",
+      "description": "端侧实时处理场景识别",
+      "assignedTo": ["A006"],
+      "refines": ["G011"]
+    },
+    {
+      "id": "G033",
+      "title": "云端SOP快速检索",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Operational",
+      "description": "云端快速检索SOP",
+      "assignedTo": ["A007"],
+      "refines": ["G011"]
+    },
+    {
+      "id": "G034",
+      "title": "预警信息低延迟推送",
+      "type": "Maintain",
+      "priority": "High",
+      "level": "Operational",
+      "description": "预警信息低延迟推送到各终端",
+      "assignedTo": ["A005", "A009", "A010"],
+      "refines": ["G011"]
+    },
+    {
+      "id": "G035",
+      "title": "世界模型预测未来风险",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "世界模型基于视觉信息预测未来风险",
+      "assignedTo": ["A007"],
+      "refines": ["G012"]
+    },
+    {
+      "id": "G036",
+      "title": "融合SOP分析操作风险",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "融合SOP分析当前操作的风险",
+      "assignedTo": ["A007"],
+      "refines": ["G012"]
+    },
+    {
+      "id": "G037",
+      "title": "多终端同步推送预警",
+      "type": "Achieve",
+      "priority": "High",
+      "level": "Operational",
+      "description": "同步推送预警到头盔、Browser和监控大屏",
+      "assignedTo": ["A005", "A009", "A010"],
+      "refines": ["G012"]
+    }
+  ],
+  "softgoals": [
+    {
+      "id": "S001",
+      "title": "场景识别超低延迟",
+      "category": "Performance",
+      "description": "端侧场景识别延迟小于100ms",
+      "metric": "< 100ms"
+    },
+    {
+      "id": "S002",
+      "title": "SOP检索低延迟",
+      "category": "Performance",
+      "description": "SOP检索延迟小于1秒",
+      "metric": "< 1s"
+    },
+    {
+      "id": "S003",
+      "title": "风险预警极速推送",
+      "category": "Performance",
+      "description": "风险预警越快越好，目标小于500ms",
+      "metric": "< 500ms (目标)"
+    },
+    {
+      "id": "S004",
+      "title": "数据传输加密",
+      "category": "Security",
+      "description": "全链路数据传输加密",
+      "metric": "全链路加密"
+    },
+    {
+      "id": "S005",
+      "title": "严格的访问控制",
+      "category": "Security",
+      "description": "基于角色的严格权限管理",
+      "metric": "RBAC"
+    },
+    {
+      "id": "S006",
+      "title": "视频数据分级访问",
+      "category": "Security",
+      "description": "完整视频仅高层可查看",
+      "metric": "分级访问"
+    },
+    {
+      "id": "S007",
+      "title": "系统高可用性",
+      "category": "Reliability",
+      "description": "系统可用性达到99%",
+      "metric": "99%"
+    },
+    {
+      "id": "S008",
+      "title": "快速故障恢复",
+      "category": "Maintainability",
+      "description": "故障恢复越快越好，目标小于5分钟",
+      "metric": "< 5min (目标)"
+    },
+    {
+      "id": "S009",
+      "title": "界面直观易用",
+      "category": "Usability",
+      "description": "iPad界面清晰易读",
+      "metric": "直观清晰"
+    },
+    {
+      "id": "S010",
+      "title": "零学习成本",
+      "category": "Usability",
+      "description": "新工人无需培训即可上手",
+      "metric": "零培训"
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "D001",
+      "depender": "A001",
+      "dependee": "A005",
+      "type": "Resource",
+      "criticality": "Critical",
+      "description": "工人依赖头盔进行巡检"
+    },
+    {
+      "id": "D002",
+      "depender": "A001",
+      "dependee": "A009",
+      "type": "Resource",
+      "criticality": "Critical",
+      "description": "工人依赖Browser查看详细SOP"
+    },
+    {
+      "id": "D003",
+      "depender": "A001",
+      "dependee": "A006",
+      "type": "Goal",
+      "criticality": "Critical",
+      "description": "依赖G013准确提取场景标签",
+      "goalRef": "G013"
+    },
+    {
+      "id": "D004",
+      "depender": "A001",
+      "dependee": "A007",
+      "type": "Goal",
+      "criticality": "Critical",
+      "description": "依赖G014快速检索SOP",
+      "goalRef": "G014"
+    },
+    {
+      "id": "D005",
+      "depender": "A002",
+      "dependee": "A010",
+      "type": "Resource",
+      "criticality": "Important",
+      "description": "管理员依赖大屏监控全厂"
+    },
+    {
+      "id": "D006",
+      "depender": "A002",
+      "dependee": "A007",
+      "type": "Goal",
+      "criticality": "Critical",
+      "description": "依赖G006掌握安全状态",
+      "goalRef": "G006"
+    },
+    {
+      "id": "D007",
+      "depender": "A003",
+      "dependee": "A007",
+      "type": "Goal",
+      "criticality": "Critical",
+      "description": "依赖G024-G026进行标签维护"
+    },
+    {
+      "id": "D008",
+      "depender": "A004",
+      "dependee": "A007",
+      "type": "Softgoal",
+      "criticality": "Critical",
+      "description": "依赖S007-S008监控系统健康"
+    },
+    {
+      "id": "D009",
+      "depender": "A005",
+      "dependee": "A007",
+      "type": "Goal",
+      "criticality": "Critical",
+      "description": "需要接收SOP和预警推送"
+    },
+    {
+      "id": "D010",
+      "depender": "A006",
+      "dependee": "A007",
+      "type": "Goal",
+      "criticality": "Critical",
+      "description": "需要定期同步最新标签池"
+    },
+    {
+      "id": "D011",
+      "depender": "A009",
+      "dependee": "A007",
+      "type": "Goal",
+      "criticality": "Critical",
+      "description": "需要接收SOP和预警推送"
+    },
+    {
+      "id": "D012",
+      "depender": "A010",
+      "dependee": "A007",
+      "type": "Goal",
+      "criticality": "Critical",
+      "description": "需要推送风险信息到大屏"
+    },
+    {
+      "id": "D013",
+      "depender": "A007",
+      "dependee": "A008",
+      "type": "Resource",
+      "criticality": "Critical",
+      "description": "需要读取SOP和标签数据"
+    },
+    {
+      "id": "D014",
+      "depender": "A007",
+      "dependee": "A006",
+      "type": "Goal",
+      "criticality": "Important",
+      "description": "依赖场景标签进行检索"
+    }
+  ],
+  "contributions": [
+    {
+      "id": "C001",
+      "source": "G013",
+      "target": "S001",
+      "type": "Hurt",
+      "description": "准确识别需复杂模型，增加延迟"
+    },
+    {
+      "id": "C002",
+      "source": "G013",
+      "target": "S002",
+      "type": "Hurt",
+      "description": "标签提取耗时影响检索启动"
+    },
+    {
+      "id": "C003",
+      "source": "G032",
+      "target": "S001",
+      "type": "Make",
+      "description": "边缘实时处理满足延迟要求"
+    },
+    {
+      "id": "C004",
+      "source": "G033",
+      "target": "S002",
+      "type": "Make",
+      "description": "优化检索算法满足延迟要求"
+    },
+    {
+      "id": "C005",
+      "source": "G037",
+      "target": "S003",
+      "type": "Help",
+      "description": "多终端同步推送确保及时性"
+    },
+    {
+      "id": "C006",
+      "source": "S004",
+      "target": "S001",
+      "type": "Hurt",
+      "description": "加密增加计算开销"
+    },
+    {
+      "id": "C007",
+      "source": "S004",
+      "target": "S006",
+      "type": "Make",
+      "description": "加密是分级访问的基础"
+    },
+    {
+      "id": "C008",
+      "source": "S005",
+      "target": "S010",
+      "type": "Hurt",
+      "description": "权限认证增加使用复杂度"
+    },
+    {
+      "id": "C009",
+      "source": "G025",
+      "target": "S009",
+      "type": "Help",
+      "description": "人工审核提升标签质量"
+    },
+    {
+      "id": "C010",
+      "source": "G031",
+      "target": "S008",
+      "type": "Make",
+      "description": "自动恢复直接提升恢复速度"
+    },
+    {
+      "id": "C011",
+      "source": "G024",
+      "target": "S009",
+      "type": "Help",
+      "description": "自动标签提升SOP可发现性"
+    },
+    {
+      "id": "C012",
+      "source": "G027",
+      "target": "S002",
+      "type": "Make",
+      "description": "算法优化降低检索延迟"
+    },
+    {
+      "id": "C013",
+      "source": "G035",
+      "target": "S003",
+      "type": "Hurt",
+      "description": "复杂模型增加预警延迟"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "O001",
+      "title": "端侧设备算力不足",
+      "type": "Technical",
+      "associatedGoal": "G013",
+      "likelihood": "Low",
+      "impact": "Low",
+      "riskLevel": "Low",
+      "description": "端侧设备算力不足以支持复杂场景识别",
+      "mitigations": ["无需缓解（边侧设备专用设计）"]
+    },
+    {
+      "id": "O002",
+      "title": "场景标签池更新不及时",
+      "type": "Technical",
+      "associatedGoal": "G013",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "riskLevel": "Medium",
+      "description": "云端标签池更新时，端侧未及时同步",
+      "mitigations": ["实现增量更新机制", "设置更新失败告警", "本地缓存旧版本作为降级"]
+    },
+    {
+      "id": "O003",
+      "title": "世界模型推理速度过慢",
+      "type": "Technical",
+      "associatedGoal": "G035",
+      "likelihood": "High",
+      "impact": "High",
+      "riskLevel": "High",
+      "description": "世界模型推理速度无法满足极速预警要求",
+      "mitigations": ["使用模型蒸馏压缩", "GPU加速推理", "异步预测+缓存结果", "分级预测（简单场景用轻量模型）"]
+    },
+    {
+      "id": "O004",
+      "title": "预测准确率不足",
+      "type": "Technical",
+      "associatedGoal": "G035",
+      "likelihood": "Medium",
+      "impact": "High",
+      "riskLevel": "High",
+      "description": "世界模型预测准确率不足",
+      "mitigations": ["收集工厂场景特定数据微调", "多模型集成投票", "人工复核高风险预警", "持续收集反馈优化模型"]
+    },
+    {
+      "id": "O005",
+      "title": "加密导致延迟超标",
+      "type": "Technical",
+      "associatedGoal": "S004",
+      "likelihood": "Low",
+      "impact": "Medium",
+      "riskLevel": "Low",
+      "description": "数据加密增加延迟，可能超标",
+      "mitigations": ["使用硬件加速（AES-NI）", "仅加密敏感数据", "优化加密算法参数"]
+    },
+    {
+      "id": "O006",
+      "title": "工厂网络不稳定",
+      "type": "Environmental",
+      "associatedGoal": "G014",
+      "likelihood": "Medium",
+      "impact": "High",
+      "riskLevel": "High",
+      "description": "工厂环境复杂，网络可能不稳定",
+      "mitigations": ["端侧本地缓存关键SOP", "断网降级模式", "多网络链路备份"]
+    },
+    {
+      "id": "O007",
+      "title": "头盔设备电量耗尽",
+      "type": "Resource",
+      "associatedGoal": "G015",
+      "likelihood": "Medium",
+      "impact": "High",
+      "riskLevel": "High",
+      "description": "工人巡检期间头盔电量可能耗尽",
+      "mitigations": ["低电量预警", "可更换电池设计", "备用设备池"]
+    },
+    {
+      "id": "O008",
+      "title": "工人抵触使用新系统",
+      "type": "Organizational",
+      "associatedGoal": "G005",
+      "likelihood": "Medium",
+      "impact": "High",
+      "riskLevel": "High",
+      "description": "工人可能抵触使用新的智能巡检系统",
+      "mitigations": ["早期邀请工人参与设计", "试点区域先行", "提供激励机制", "强调安全而非监控"]
+    },
+    {
+      "id": "O009",
+      "title": "LLM标签质量不稳定",
+      "type": "Technical",
+      "associatedGoal": "G024",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "riskLevel": "Medium",
+      "description": "LLM自动生成的标签质量不稳定",
+      "mitigations": ["强化人工审核流程", "建立标签质量评分机制", "持续fine-tune LLM"]
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CF001",
+      "title": "准确性 vs 速度（场景识别）",
+      "type": "Tradeoff",
+      "severity": "Medium",
+      "involvedGoals": ["G013"],
+      "conflictingSoftgoals": ["S001"],
+      "description": "准确场景标签提取 vs 超低延迟要求",
+      "resolution": ["使用模型量化和剪枝技术", "两级识别架构", "针对高频场景使用专用优化模型", "边缘端硬件加速"]
+    },
+    {
+      "id": "CF002",
+      "title": "加密 vs 性能",
+      "type": "Tradeoff",
+      "severity": "Medium",
+      "involvedGoals": ["S004"],
+      "conflictingSoftgoals": ["S001", "S003"],
+      "description": "数据传输加密 vs 低延迟要求",
+      "resolution": ["使用硬件加密加速（AES-NI）", "仅对敏感数据进行端到端加密", "采用TLS 1.3协议", "预建立加密连接"]
+    },
+    {
+      "id": "CF003",
+      "title": "世界模型复杂度 vs 预警速度",
+      "type": "Tradeoff",
+      "severity": "High",
+      "involvedGoals": ["G035"],
+      "conflictingSoftgoals": ["S003"],
+      "description": "世界模型预测准确性 vs 极速预警要求",
+      "resolution": ["模型蒸馏得到轻量级模型", "异步预测+缓存", "边缘协同", "分级预警"]
+    },
+    {
+      "id": "CF004",
+      "title": "访问控制 vs 易用性",
+      "type": "Tradeoff",
+      "severity": "Medium",
+      "involvedGoals": ["S005"],
+      "conflictingSoftgoals": ["S010"],
+      "description": "严格权限控制 vs 零学习成本要求",
+      "resolution": ["生物识别替代密码", "集成SSO", "设备绑定", "角色自动识别"]
+    }
+  ]
+}

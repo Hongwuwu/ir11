@@ -1,0 +1,36 @@
+# Archives
+*.zip
+*.tar.gz
+*.7z
+*.rar
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Node
+node_modules/
+.next/
+out/
+
+# Env
+.env*.local
+
+# Vercel / v0
+.snowflake/
+.v0-trash/
+.vercel/
+__v0_runtime_loader.js
+__v0_devtools.tsx
+__v0_jsx-dev-runtime.ts
+next.user-config.*

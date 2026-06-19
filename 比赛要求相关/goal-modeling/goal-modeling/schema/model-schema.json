@@ -1,0 +1,344 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://claude-code.example/schemas/goal-model-v1.json",
+  "title": "Goal Model Data Schema",
+  "description": "Schema for KAOS-based goal model data used by the Goal Modeling Skill",
+  "type": "object",
+  "required": ["metadata", "actors", "roles", "goals", "softgoals"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Project metadata and version information",
+      "required": ["version", "projectName", "createdAt"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "Schema version",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "projectName": {
+          "type": "string",
+          "description": "Name of the project",
+          "minLength": 1
+        },
+        "domain": {
+          "type": "string",
+          "description": "Project domain (e.g., Finance, Healthcare, E-commerce)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Project description"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the model was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the model was last updated"
+        },
+        "exportedFrom": {
+          "type": "string",
+          "description": "Tool or skill that exported this data"
+        }
+      }
+    },
+    "actors": {
+      "type": "array",
+      "description": "List of actors (participants in the system)",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "type", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^A\\d{3,}$",
+            "description": "Unique actor identifier (e.g., A001, A002)"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Actor name"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Human", "System", "Organization"],
+            "description": "Actor type"
+          },
+          "description": {
+            "type": "string",
+            "description": "Actor description"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^R\\d{3,}$"
+            },
+            "description": "List of role IDs assigned to this actor"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of actor capabilities"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "description": "List of roles",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^R\\d{3,}$",
+            "description": "Unique role identifier (e.g., R001, R002)"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Role name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Role description"
+          },
+          "responsibilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^G\\d{3,}$"
+            },
+            "description": "List of goal IDs this role is responsible for"
+          }
+        }
+      }
+    },
+    "goals": {
+      "type": "array",
+      "description": "List of goals",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "type", "priority", "level"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^G\\d{3,}$",
+            "description": "Unique goal identifier (e.g., G001, G002)"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Goal name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Goal description"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Achieve", "Maintain", "Avoid", "Cease"],
+            "description": "Goal type in KAOS methodology"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["High", "Medium", "Low"],
+            "description": "Goal priority level"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["Strategic", "Tactical", "Operational"],
+            "description": "Goal hierarchy level"
+          },
+          "parent": {
+            "type": ["string", "null"],
+            "pattern": "^G\\d{3,}$",
+            "description": "Parent goal ID (null for top-level goals)"
+          },
+          "decompositionType": {
+            "type": ["string", "null"],
+            "enum": ["AND", "OR", null],
+            "description": "Type of decomposition (null for leaf goals)"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^G\\d{3,}$"
+            },
+            "description": "List of child goal IDs"
+          },
+          "assignedTo": {
+            "type": ["string", "null"],
+            "pattern": "^A\\d{3,}$",
+            "description": "Actor ID this goal is assigned to"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["Satisfied", "PartiallySatisfied", "Denied", "Unknown"],
+            "description": "Current status of the goal",
+            "default": "Unknown"
+          }
+        }
+      }
+    },
+    "softgoals": {
+      "type": "array",
+      "description": "List of soft goals (non-functional requirements)",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "category", "description"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^S\\d{3,}$",
+            "description": "Unique softgoal identifier (e.g., S001, S002)"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Softgoal name"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["Performance", "Security", "Usability", "Maintainability", "Scalability", "Reliability", "Other"],
+            "description": "Softgoal category"
+          },
+          "description": {
+            "type": "string",
+            "description": "Softgoal description"
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "List of dependencies between actors",
+      "items": {
+        "type": "object",
+        "required": ["id", "from", "to", "type", "criticality"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^D\\d{3,}$",
+            "description": "Unique dependency identifier (e.g., D001, D002)"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^A\\d{3,}$",
+            "description": "Actor ID that depends on another"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^A\\d{3,}$",
+            "description": "Actor ID being depended upon"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Goal", "Task", "Resource", "Softgoal"],
+            "description": "Dependency type"
+          },
+          "target": {
+            "type": ["string", "null"],
+            "pattern": "^[GSD]\\d{3,}$",
+            "description": "ID of the goal/task/resource/softgoal being depended upon"
+          },
+          "criticality": {
+            "type": "string",
+            "enum": ["Critical", "Important", "Optional"],
+            "description": "How critical this dependency is"
+          }
+        }
+      }
+    },
+    "contributions": {
+      "type": "array",
+      "description": "List of contributions from goals to softgoals",
+      "items": {
+        "type": "object",
+        "required": ["id", "source", "target", "type"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^C\\d{3,}$",
+            "description": "Unique contribution identifier (e.g., C001, C002)"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^G\\d{3,}$",
+            "description": "Goal ID that contributes"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^S\\d{3,}$",
+            "description": "Softgoal ID being contributed to"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Make", "Help", "Hurt", "Break", "Unknown"],
+            "description": "Contribution type"
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional explanation of the contribution"
+          }
+        }
+      }
+    },
+    "obstacles": {
+      "type": "array",
+      "description": "List of obstacles that may hinder goal achievement",
+      "items": {
+        "type": "object",
+        "required": ["id", "goalId", "description", "type", "likelihood", "impact"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^O\\d{3,}$",
+            "description": "Unique obstacle identifier (e.g., O001, O002)"
+          },
+          "goalId": {
+            "type": "string",
+            "pattern": "^G\\d{3,}$",
+            "description": "Goal ID this obstacle is associated with"
+          },
+          "description": {
+            "type": "string",
+            "description": "Obstacle description"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["Technical", "Resource", "Organizational", "Environmental"],
+            "description": "Obstacle type"
+          },
+          "likelihood": {
+            "type": "string",
+            "enum": ["High", "Medium", "Low"],
+            "description": "Likelihood of the obstacle occurring"
+          },
+          "impact": {
+            "type": "string",
+            "enum": ["High", "Medium", "Low"],
+            "description": "Impact if the obstacle occurs"
+          },
+          "riskLevel": {
+            "type": "string",
+            "enum": ["High", "Medium", "Low"],
+            "description": "Overall risk level (calculated from likelihood x impact)"
+          },
+          "mitigation": {
+            "type": "string",
+            "description": "Suggested mitigation measures"
+          }
+        }
+      }
+    }
+  }
+}
